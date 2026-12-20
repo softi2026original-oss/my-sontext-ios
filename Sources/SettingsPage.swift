@@ -1,9 +1,14 @@
 import UIKit
+import UniformTypeIdentifiers
 
 final class SettingsPage:UIViewController,UIDocumentPickerDelegate {
     private let preferences = Preferences.shared, shelf = FontShelf.shared
     private let theme = UIButton(type:.system), accent = UIButton(type:.system), addFont = UIButton(type:.system)
     private let brightness = UISlider(), volume = UISlider(), bValue = Night.label(14,.medium,Night.muted), vValue = Night.label(14,.medium,Night.muted)
+    private let season = UISegmentedControl(items:["Зима","Лето"])
+    private let snow = UISwitch(), preview = UIImageView()
+    private let backdrop = UIButton(type:.system), reset = UIButton(type:.system)
+    private var choosingBackdrop = false
     private let fontRows = UIStackView()
     private var panels:[UIView] = [], busy = false
     override func viewDidLoad(){
@@ -20,7 +25,20 @@ final class SettingsPage:UIViewController,UIDocumentPickerDelegate {
         volume.minimumValue = 0; volume.maximumValue = 1; volume.accessibilityLabel = "Громкость музыки"
         brightness.addTarget(self,action:#selector(brightnessChanged),for:.valueChanged)
         volume.addTarget(self,action:#selector(volumeChanged),for:.valueChanged)
-        let visual = section("Оформление",icon:"moon.stars",contents:[row(NightText("Тема"),theme),row(NightText("Акцент"),accent),slide("Яркость приложения",bValue,brightness)])
+        season.selectedSegmentIndex = preferences.value.theme.isWinter ? 0 : 1
+        season.accessibilityLabel = "Группа тем"
+        season.addTarget(self,action:#selector(seasonChanged),for:.valueChanged)
+        snow.accessibilityLabel = "Снегопад"
+        snow.setContentHuggingPriority(.required,for:.horizontal)
+        snow.addTarget(self,action:#selector(snowChanged),for:.valueChanged)
+        preview.contentMode = .scaleAspectFill; preview.clipsToBounds = true
+        preview.layer.cornerRadius = 12; preview.layer.cornerCurve = .continuous
+        applySoft(preview.heightAnchor.constraint(equalToConstant:94))
+        preview.isAccessibilityElement = true; preview.accessibilityLabel = "Предпросмотр своего фона"
+        setupButton(backdrop,title:"Выбрать фон",symbol:"photo",action:#selector(pickBackdrop))
+        setupButton(reset,title:"Вернуть фон темы",symbol:"arrow.uturn.backward",action:#selector(resetBackdrop))
+        let visual = section("Оформление",icon:"moon.stars",contents:[season,row(NightText("Тема"),theme),row(NightText("Акцент"),accent),row(NightText("Снегопад зимой"),snow),slide("Яркость приложения",bValue,brightness)])
+        let wall = section("Задний фон",icon:"photo.on.rectangle",contents:[preview,backdrop,reset])
         let sound = section("Музыка",icon:"speaker.wave.2",contents:[slide("Громкость плеера",vValue,volume)])
         addFont.setTitle("Добавить шрифт",for:.normal); addFont.setImage(UIImage(systemName:"plus"),for:.normal)
         addFont.titleLabel?.font = .systemFont(ofSize:16,weight:.semibold); addFont.contentHorizontalAlignment = .leading
@@ -28,7 +46,7 @@ final class SettingsPage:UIViewController,UIDocumentPickerDelegate {
         fontRows.axis = .vertical; fontRows.spacing = 8
         let hint = Night.label(13,.regular,Night.muted); hint.numberOfLines = 0; hint.text = "TTF или OTF из «Файлов». Шрифты хранятся на iPhone и доступны в редакторе."
         let fonts = section("Свои шрифты",icon:"textformat",contents:[hint,addFont,fontRows])
-        [visual,sound,fonts].forEach { stack.addArrangedSubview($0) }
+        [visual,wall,sound,fonts].forEach { stack.addArrangedSubview($0) }
         apply(); showFonts()
     }
     private func NightText(_ label:String)->UILabel { let l = Night.label(15,.medium); l.text = label; l.numberOfLines = 0; return l }
@@ -61,15 +79,83 @@ final class SettingsPage:UIViewController,UIDocumentPickerDelegate {
         theme.tintColor = Night.teal; accent.tintColor = Night.teal; addFont.tintColor = Night.teal
         theme.setTitle(v.theme.title+"  ▾",for:.normal); theme.accessibilityValue = v.theme.title
         accent.setTitle(v.accent.title+"  ▾",for:.normal); accent.accessibilityValue = v.accent.title
-        theme.menu = UIMenu(title:"Цвет темы",children:ThemeChoice.allCases.map { opt in
-            UIAction(title:opt.title,state:opt == v.theme ? .on : .off){[weak self] _ in self?.preferences.update{$0.theme = opt}; self?.apply()}
-        })
+        theme.setImage(Night.swatch(v.theme),for:.normal)
+        updateThemeMenu()
+        snow.isOn = v.snowEnabled; snow.onTintColor = Night.teal.withAlphaComponent(0.65)
+        season.selectedSegmentTintColor = Night.teal.withAlphaComponent(0.34)
+        preview.image = v.backgroundID.flatMap{BackdropFiles.image($0)}
+        preview.isHidden = preview.image == nil
+        reset.isHidden = v.backgroundID == nil
+        backdrop.tintColor = Night.teal; reset.tintColor = Night.muted
+        backdrop.isEnabled = !busy; reset.isEnabled = !busy
         accent.menu = UIMenu(title:"Цвет акцента",children:AccentChoice.allCases.map { opt in
             UIAction(title:opt.title,state:opt == v.accent ? .on : .off){[weak self] _ in self?.preferences.update{$0.accent = opt}; self?.apply()}
         })
         brightness.minimumTrackTintColor = Night.teal; volume.minimumTrackTintColor = Night.teal
         brightness.maximumTrackTintColor = Night.line; volume.maximumTrackTintColor = Night.line
         brightness.value = Float(v.luminance); volume.value = Float(v.volume); updateReadouts()
+    }
+    private func setupButton(_ button:UIButton,title:String,symbol:String,action:Selector){
+        var style = UIButton.Configuration.plain()
+        style.title = title; style.image = UIImage(systemName:symbol); style.imagePadding = 9
+        style.contentInsets = NSDirectionalEdgeInsets(top:7,leading:0,bottom:7,trailing:0)
+        button.configuration = style; button.contentHorizontalAlignment = .leading
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant:44).isActive = true
+        button.addTarget(self,action:action,for:.touchUpInside)
+    }
+    private func updateThemeMenu(){
+        let selected = preferences.value.theme, winter = season.selectedSegmentIndex == 0
+        theme.menu = UIMenu(title:winter ? "Зимние темы" : "Летние темы",children:ThemeChoice.allCases.filter{$0.isWinter == winter}.map{ opt in
+            UIAction(title:opt.title,image:Night.swatch(opt),state:opt == selected ? .on : .off){[weak self] _ in
+                self?.preferences.update{$0.theme = opt}; self?.apply()
+            }
+        })
+    }
+    @objc private func seasonChanged(){
+        let winter = season.selectedSegmentIndex == 0
+        if let first = ThemeChoice.allCases.first(where:{$0.isWinter == winter}), preferences.value.theme.isWinter != winter {
+            preferences.update{$0.theme = first}
+        }
+        apply()
+    }
+    @objc private func snowChanged(){
+        preferences.update{$0.snowEnabled = snow.isOn}
+        apply()
+    }
+    @objc private func pickBackdrop(){
+        guard !busy else{return}
+        choosingBackdrop = true
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes:[.image],asCopy:true)
+        picker.delegate = self; present(picker,animated:true)
+    }
+    @objc private func resetBackdrop(){
+        guard !busy,let old = preferences.value.backgroundID else{return}
+        preferences.update{$0.backgroundID = nil}
+        if preferences.value.backgroundID == nil {BackdropFiles.discard(old)}
+        apply()
+    }
+    private func installBackdrop(_ url:URL){
+        busy = true; apply()
+        DispatchQueue.global(qos:.userInitiated).async {
+            let result = Result{try BackdropFiles.install(url)}
+            DispatchQueue.main.async{[weak self] in
+                guard let self = self else {
+                    if case .success(let id) = result {BackdropFiles.discard(id)}
+                    return
+                }
+                self.busy = false
+                switch result {
+                case .success(let id):
+                    let old = self.preferences.value.backgroundID
+                    self.preferences.update{$0.backgroundID = id}
+                    if self.preferences.value.backgroundID == id {BackdropFiles.discard(old)}
+                    else {BackdropFiles.discard(id)}
+                case .failure(let error):
+                    self.problem(error,title:"Не удалось выбрать фон")
+                }
+                self.apply()
+            }
+        }
     }
     private func updateReadouts(){
         bValue.text = "\(Int((preferences.value.luminance*100).rounded()))%"
@@ -94,12 +180,14 @@ final class SettingsPage:UIViewController,UIDocumentPickerDelegate {
     }
     @objc private func pick(){
         guard !busy else {return}
+        choosingBackdrop = false
         let picker = UIDocumentPickerViewController(forOpeningContentTypes:FontShelf.pickerTypes,asCopy:true)
         picker.allowsMultipleSelection = true; picker.delegate = self; present(picker,animated:true)
     }
     func documentPicker(_ controller:UIDocumentPickerViewController,didPickDocumentsAt urls:[URL]){
-        guard !urls.isEmpty else {return}
-        busy = true; addFont.isEnabled = false; addFont.setTitle("Добавляем…",for:.normal)
+        guard let first = urls.first else {return}
+        if choosingBackdrop {choosingBackdrop = false; installBackdrop(first); return}
+        busy = true; apply(); addFont.isEnabled = false; addFont.setTitle("Добавляем…",for:.normal)
         DispatchQueue.global(qos:.userInitiated).async {
             let jobs = urls.map{ url in Result { try FontShelf.stage(url) } }
             DispatchQueue.main.async { [weak self] in
@@ -109,7 +197,7 @@ final class SettingsPage:UIViewController,UIDocumentPickerDelegate {
                     catch {failures.append(urls[n].lastPathComponent + ": " + error.localizedDescription)}
                 }
                 self?.busy = false; self?.addFont.isEnabled = true; self?.addFont.setTitle("Добавить шрифт",for:.normal)
-                self?.showFonts(); self?.importReport(failures,successes:success)
+                self?.apply(); self?.showFonts(); self?.importReport(failures,successes:success)
             }
         }
     }

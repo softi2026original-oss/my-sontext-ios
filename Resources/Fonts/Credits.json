@@ -1,5 +1,8 @@
 [
   {
+    "id": "Manrope",
+    "display": "Manrope",
+    "group": "neutral",
     "file": "Manrope.ttf",
     "postscript": "Manrope-ExtraLight",
     "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/manrope",
@@ -7,6 +10,9 @@
     "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
   },
   {
+    "id": "Literata",
+    "display": "Literata",
+    "group": "neutral",
     "file": "Literata.ttf",
     "postscript": "Literata-Regular",
     "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/literata",
@@ -14,6 +20,9 @@
     "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
   },
   {
+    "id": "Oswald",
+    "display": "Oswald",
+    "group": "display",
     "file": "Oswald.ttf",
     "postscript": "Oswald-Regular",
     "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/oswald",
@@ -21,6 +30,9 @@
     "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
   },
   {
+    "id": "Exo2",
+    "display": "Exo 2",
+    "group": "neutral",
     "file": "Exo2.ttf",
     "postscript": "Exo2-Regular",
     "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/exo2",
@@ -28,10 +40,113 @@
     "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5"
   },
   {
+    "id": "RubikMonoOne",
+    "display": "Rubik Mono One",
+    "group": "display",
     "file": "RubikMonoOne.ttf",
     "postscript": "RubikMonoOne-Regular",
     "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/rubikmonoone",
     "license": "RubikMonoOne-OFL.txt",
     "sha256": "b22624b6a36e543e942106edfccd198c50b57b65b924bfe02a6f0a5699429e6b"
+  },
+  {
+    "id": "Lora",
+    "display": "Lora",
+    "group": "neutral",
+    "file": "Lora.ttf",
+    "postscript": "Lora-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/lora",
+    "license": "Lora-OFL.txt",
+    "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7"
+  },
+  {
+    "id": "Cuprum",
+    "display": "Cuprum",
+    "group": "neutral",
+    "file": "Cuprum.ttf",
+    "postscript": "Cuprum-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/cuprum",
+    "license": "Cuprum-OFL.txt",
+    "sha256": "be75585aa57a5f1c1d10de61305bb4266effa1b9083722d20c26adf97e911534"
+  },
+  {
+    "id": "RussoOne",
+    "display": "Russo One",
+    "group": "display",
+    "file": "RussoOne.ttf",
+    "postscript": "RussoOne-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/russoone",
+    "license": "RussoOne-OFL.txt",
+    "sha256": "bc0abcc660bd8b7ad3000ecb2898a27c58a29a50f7ec81652fa12e75148d09df"
+  },
+  {
+    "id": "Caveat",
+    "display": "Caveat",
+    "group": "handwritten",
+    "file": "Caveat.ttf",
+    "postscript": "Caveat-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/caveat",
+    "license": "Caveat-OFL.txt",
+    "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988"
+  },
+  {
+    "id": "Play",
+    "display": "Play",
+    "group": "neutral",
+    "file": "Play.ttf",
+    "postscript": "Play-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/play",
+    "license": "Play-OFL.txt",
+    "sha256": "eed0da79005cab35d6ed0eacab594ed67cc643be0b2632fa9e440b3bc5078dc4"
+  },
+  {
+    "id": "Montserrat",
+    "display": "Montserrat",
+    "group": "neutral",
+    "file": "Montserrat.ttf",
+    "postscript": "Montserrat-Thin",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/montserrat",
+    "license": "Montserrat-OFL.txt",
+    "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7"
+  },
+  {
+    "id": "Unbounded",
+    "display": "Unbounded",
+    "group": "display",
+    "file": "Unbounded.ttf",
+    "postscript": "Unbounded-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/unbounded",
+    "license": "Unbounded-OFL.txt",
+    "sha256": "323b511be380c8d474ef030686b71aedde501f8d9cd46da558b7c40454372c3f"
+  },
+  {
+    "id": "FiraCode",
+    "display": "Fira Code",
+    "group": "mono",
+    "file": "FiraCode.ttf",
+    "postscript": "FiraCode-Light",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/firacode",
+    "license": "FiraCode-OFL.txt",
+    "sha256": "9335b082b3c7850d98a64b584f3417f65355f3471278bb5eeb8c6c0e8657aeeb"
+  },
+  {
+    "id": "Comfortaa",
+    "display": "Comfortaa",
+    "group": "display",
+    "file": "Comfortaa.ttf",
+    "postscript": "Comfortaa-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/comfortaa",
+    "license": "Comfortaa-OFL.txt",
+    "sha256": "0fc3f45dc48b614db9c39181502544b37217ecbf8bee2fb35886992bc96c5bd3"
+  },
+  {
+    "id": "BadScript",
+    "display": "Bad Script",
+    "group": "handwritten",
+    "file": "BadScript.ttf",
+    "postscript": "BadScript-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/badscript",
+    "license": "BadScript-OFL.txt",
+    "sha256": "40ec737eee65ec4efbc24ae636fa31d7d84d1ccca83ab54cd555edb72cb3eaf0"
   }
 ]

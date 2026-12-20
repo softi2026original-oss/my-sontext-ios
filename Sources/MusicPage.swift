@@ -3,6 +3,9 @@ import UniformTypeIdentifiers
 
 final class MusicPage:UIViewController,UITableViewDataSource,UITableViewDelegate,UIDocumentPickerDelegate {
     private let music = Music.shared
+    private let book:Notebook
+    init(_ book:Notebook){self.book = book; super.init(nibName:nil,bundle:nil)}
+    required init?(coder:NSCoder){fatalError()}
     private let table = UITableView(), empty = UIStackView(), contents = UIStackView(), footer = UIView()
     private let addCenter = UIButton(type:.system), message = Night.label(23,.medium), filesMessage = Night.label(14,.medium,Night.muted)
     private let now = Night.label(15,.semibold), state = Night.label(12,.regular,Night.muted)
@@ -42,7 +45,7 @@ final class MusicPage:UIViewController,UITableViewDataSource,UITableViewDelegate
         configure(nextButton,image:"forward.end.fill",label:"Следующий трек")
         let s = UIStackView(arrangedSubviews:[titles,controls]); s.alignment = .center; s.spacing = 6
         for b in [playButton,nextButton,repeatButton] {
-            b.widthAnchor.constraint(equalToConstant:44).isActive = true; b.heightAnchor.constraint(equalToConstant:44).isActive = true
+            b.widthAnchor.constraint(equalToConstant:44).isActive = true; applySoft(b.heightAnchor.constraint(equalToConstant:44))
         }
         s.translatesAutoresizingMaskIntoConstraints = false; footer.addSubview(s)
         NSLayoutConstraint.activate([s.topAnchor.constraint(equalTo:footer.topAnchor,constant:7),s.bottomAnchor.constraint(equalTo:footer.bottomAnchor,constant:-7),s.leadingAnchor.constraint(equalTo:footer.leadingAnchor,constant:14),s.trailingAnchor.constraint(equalTo:footer.trailingAnchor,constant:-8)])
@@ -77,17 +80,50 @@ final class MusicPage:UIViewController,UITableViewDataSource,UITableViewDelegate
     func tableView(_ tableView:UITableView,cellForRowAt path:IndexPath)->UITableViewCell{
         let cell = tableView.dequeueReusableCell(withIdentifier:"Track") ?? UITableViewCell(style:.subtitle,reuseIdentifier:"Track")
         let item = music.tracks[path.row], chosen = item.id == music.chosen
-        cell.backgroundColor = .clear; cell.selectionStyle = .none; cell.tintColor = Night.teal
+        cell.backgroundColor = Night.panel.withAlphaComponent(chosen ? 0.9 : 0.68); cell.selectionStyle = .none; cell.tintColor = Night.teal
         cell.imageView?.image = UIImage(systemName:chosen && music.playing ? "waveform":"opticaldisc")
         cell.textLabel?.text = item.title; cell.textLabel?.font = .preferredFont(forTextStyle:.body); cell.textLabel?.textColor = chosen ? Night.teal : Night.white
         cell.textLabel?.adjustsFontForContentSizeCategory = true
-        let t = Int(min(item.length,Double(Int32.max)))
+        let t = Int(item.length.isFinite ? min(max(0,item.length),Double(Int32.max)) : 0)
         let duration = String(format:"%d:%02d",t/60,t%60)
         cell.detailTextLabel?.text = duration; cell.detailTextLabel?.textColor = Night.muted
         cell.accessibilityLabel = item.title + ", " + duration + (chosen ? (music.playing ? ", воспроизводится" : ", на паузе") : "")
-        cell.accessibilityTraits = [.button]; return cell
+        cell.accessibilityTraits = [.button]
+        cell.accessibilityCustomActions = [UIAccessibilityCustomAction(name:"Удалить трек"){[weak self] _ in
+            self?.confirmRemoval(item.id); return self != nil
+        }]
+        return cell
     }
-    func tableView(_ tableView:UITableView,didSelectRowAt path:IndexPath){music.play(music.tracks[path.row].id)}
+    func tableView(_ tableView:UITableView,didSelectRowAt path:IndexPath){
+        guard music.tracks.indices.contains(path.row) else { return }
+        music.toggleTrack(music.tracks[path.row].id)
+    }
+    func tableView(_ tableView:UITableView,contextMenuConfigurationForRowAt path:IndexPath,point:CGPoint)->UIContextMenuConfiguration? {
+        guard music.tracks.indices.contains(path.row) else { return nil }
+        let track = music.tracks[path.row]
+        return UIContextMenuConfiguration(identifier:nil,previewProvider:nil){[weak self] _ in
+            UIMenu(title:track.title,children:[
+                UIAction(title:"Удалить",image:UIImage(systemName:"trash"),attributes:.destructive){[weak self] _ in
+                    self?.confirmRemoval(track.id)
+                }
+            ])
+        }
+    }
+    private func confirmRemoval(_ id:UUID){
+        guard let track = music.tracks.first(where:{$0.id == id}) else { return }
+        if book.isTrackReferenced(id){
+            let alert = UIAlertController(title:"Трек используется",message:"Сначала открепи трек от всех записей.",preferredStyle:.alert)
+            alert.addAction(UIAlertAction(title:"Понятно",style:.default)); present(alert,animated:true); return
+        }
+        let alert = UIAlertController(title:"Удалить трек?",message:"«" + track.title + "» будет удалён из приложения. Исходный файл останется в «Файлах».",preferredStyle:.alert)
+        alert.addAction(UIAlertAction(title:"Отмена",style:.cancel))
+        alert.addAction(UIAlertAction(title:"Удалить",style:.destructive){[weak self] _ in
+            guard let self = self else { return }
+            do { try self.music.remove(id,referenced:self.book.isTrackReferenced(id)) }
+            catch { self.problem(error) }
+        })
+        present(alert,animated:true)
+    }
     @objc private func pick(){
         guard !busy else {return}
         let picker = UIDocumentPickerViewController(forOpeningContentTypes:[.audio],asCopy:true)

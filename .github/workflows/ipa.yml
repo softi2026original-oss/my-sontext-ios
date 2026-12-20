@@ -1,6 +1,11 @@
 name: Build My SonText IPA
 on:
   workflow_dispatch:
+    inputs:
+      simulator:
+        description: Run native interface checks on simulated iPhone 11 and 12 Pro
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
@@ -8,7 +13,7 @@ jobs:
     name: iPhone device build and checks
     if: github.event.repository.private == false
     runs-on: macos-15-intel
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - name: Checkout sources
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -25,3 +30,23 @@ jobs:
             dist/MySonText.ipa.sha256
           retention-days: 7
           if-no-files-found: error
+  simulator:
+    name: Interface checks on iPhone 11 and 12 Pro
+    if: github.event.repository.private == false && github.event.inputs.simulator != 'false'
+    runs-on: macos-15-intel
+    timeout-minutes: 23
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Exercise both iPhone interfaces
+        run: bash Scripts/simulator-smoke.sh dist/simulator
+      - name: Keep simulator evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: MySonText-Simulator-Screens
+          path: dist/simulator
+          retention-days: 7
+          if-no-files-found: warn

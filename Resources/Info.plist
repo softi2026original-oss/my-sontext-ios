@@ -24,11 +24,21 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>Fonts/BadScript.ttf</string>
+		<string>Fonts/Caveat.ttf</string>
+		<string>Fonts/Comfortaa.ttf</string>
+		<string>Fonts/Cuprum.ttf</string>
 		<string>Fonts/Exo2.ttf</string>
+		<string>Fonts/FiraCode.ttf</string>
 		<string>Fonts/Literata.ttf</string>
+		<string>Fonts/Lora.ttf</string>
 		<string>Fonts/Manrope.ttf</string>
+		<string>Fonts/Montserrat.ttf</string>
 		<string>Fonts/Oswald.ttf</string>
+		<string>Fonts/Play.ttf</string>
 		<string>Fonts/RubikMonoOne.ttf</string>
+		<string>Fonts/RussoOne.ttf</string>
+		<string>Fonts/Unbounded.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

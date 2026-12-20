@@ -54,6 +54,54 @@ import Foundation
         let badIndex = AssetIndex<Track>(media)
         do {try badIndex.addNewest(t1); fatalError("overwrote corrupted media index")} catch MediaError.listUnreadable {}
         let raw = try Data(contentsOf:media); precondition(raw == broken)
+        let legacy = root.appendingPathComponent("songs.json"), current = root.appendingPathComponent("notes-v3.json")
+        let fixture = Data(#"[{"id":"F5725D4C-12CB-4E19-87F8-97C4BB60C915","name":"Снежная ночь","composed":700000000,"updated":700000001,"saved":true,"lyrics":{"text":"Лёд 🎧","spans":[{"location":0,"length":3,"style":{"face":"literata","hue":"mint","level":"heading"}}]}}]"#.utf8)
+        try fixture.write(to:legacy)
+        let migrated = Notebook(file:current,legacy:legacy)
+        let oldSong = migrated.songs[0]
+        precondition(oldSong.kind == .song && oldSong.titleFace == .manrope && oldSong.manualDate == nil && oldSong.trackID == nil)
+        precondition(oldSong.lyrics.spans[0].style == Ink(face:.literata,hue:.mint,level:.heading))
+        precondition(!FileManager.default.fileExists(atPath:current.path))
+        let date = ManualDate("21.12.2026")!
+        precondition(date.formatted == "21.12.2026" && ManualDate("18.12.2027") != nil && ManualDate("29.02.2028") != nil)
+        for invalid in [""," 01.01.2000","1.01.2000","01.1.2000","٠١.01.2000","00.01.2000","31.04.2000","29.02.1900","01.01.0000"] {precondition(ManualDate(invalid) == nil)}
+        precondition(date.date.timeIntervalSince1970 == 1797854400)
+        let moment = try migrated.create(name:"Снежная прогулка",date:date,kind:.moment,titleFace:.builtIn("Caveat"))
+        precondition(migrated.filtered("СНЕЖ",kind:.song).map(\.id) == [oldSong.id])
+        precondition(migrated.filtered("снеж",kind:.moment).map(\.id) == [moment.id])
+        let photo=UUID()
+        var placement = PhotoPlacement(id:photo,location:2,scale:0.1,rotation:400)
+        precondition(placement.scale == 0.25 && placement.rotation == 180)
+        placement.rotation = .nan
+        try migrated.save(id:moment.id,lyrics:Lyrics(text:"🎧\u{fffc}",spans:[Span(location:0,length:2,style:Ink(face:.builtIn("Caveat"),hue:.coral,finish:.rainbowGlow))],photos:[placement,PhotoPlacement(id:UUID(),location:1)]))
+        precondition(migrated.referencedPhotoIDs == [photo])
+        try migrated.setTrack(on:moment.id,to:t1.id)
+        try migrated.setTrack(on:oldSong.id,to:t1.id)
+        let modern=Notebook(file:current,legacy:legacy)
+        let note=modern.songs.first{$0.id == moment.id}!
+        precondition(note.manualDate == date && note.titleFace == .builtIn("Caveat") && note.trackID == t1.id)
+        precondition(note.lyrics.photos.count == 1 && note.lyrics.photos[0].rotation == 0 && note.lyrics.spans[0].style.finish == .rainbowGlow)
+        _ = try modern.delete(id:moment.id)
+        precondition(modern.isTrackReferenced(t1.id) && modern.referencedPhotoIDs.isEmpty)
+        _ = try modern.delete(id:oldSong.id)
+        precondition(!modern.isTrackReferenced(t1.id))
+        let untouched = try Data(contentsOf:legacy); precondition(untouched == fixture)
+        try broken.write(to:current)
+        precondition(Notebook(file:current,legacy:legacy).loadError != nil)
+        let audioPath=root.appendingPathComponent("remove.json");let audio=AssetIndex<Track>(audioPath)
+        try audio.addNewest(t1); try audio.addNewest(t2)
+        let removed = try audio.remove{$0.id == t1.id}; precondition(removed == t1 && AssetIndex<Track>(audioPath).entries == [t2])
+        let legacyKey = UUID().uuidString, nextKey=UUID().uuidString
+        defer { UserDefaults.standard.removeObject(forKey:legacyKey); UserDefaults.standard.removeObject(forKey:nextKey) }
+        let oldOptions = Data(#"{"theme":"dusk","accent":"ice","luminance":0.55,"volume":0.4}"#.utf8)
+        UserDefaults.standard.set(oldOptions,forKey:legacyKey)
+        let options=Preferences(defaults:.standard,key:nextKey,legacyKey:legacyKey)
+        precondition(options.value.theme == .dusk && options.value.volume == 0.4 && options.value.snowEnabled && options.value.backgroundID == nil)
+        options.update{$0.backgroundID = photo; $0.snowEnabled=false}
+        precondition(Preferences(defaults:.standard,key:nextKey,legacyKey:legacyKey).value.backgroundID == photo)
+        precondition(UserDefaults.standard.data(forKey:legacyKey) == oldOptions)
+        precondition(ThemeChoice.allCases.count == 20 && ThemeChoice.allCases.filter{ $0.isWinter }.count == 10)
+        print("PASS: verified rollback source, literal v1 migration, title-only typed tabs/date, rich ink and photos, shared tracks, and v1 preferences")
         print("PASS: model whitelist, title-only partial Russian search, rich Unicode and imported-face round trip, dates, disk recovery, theme sliders, media sorting, repeat queue and font list")
     }
 }

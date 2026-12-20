@@ -31,11 +31,41 @@ final class Music: NSObject, AVAudioPlayerDelegate {
             return (Track(id:id,title:title.isEmpty ? "Аудиозапись" : title,suffix:copy.suffix,digest:copy.digest,length:audio.duration),copy.path)
         } catch {try? FileManager.default.removeItem(at:copy.path); throw error}
     }
-    func retain(_ track:Track, _ file:URL) throws {
+    @discardableResult
+    func retain(_ track:Track, _ file:URL, reuseExisting:Bool = false) throws -> Track {
+        guard let staged = StoredMedia.place(track.id,track.suffix,AppFiles.audio,allowed:StoredMedia.audioTypes),
+              staged.standardizedFileURL == file.standardizedFileURL,
+              !index.entries.contains(where: { $0.id == track.id }) else { throw MediaError.unplayable }
         do {
-            guard !index.entries.contains(where:{ $0.digest == track.digest }) else { throw MediaError.duplicate }
-            try index.addNewest(track); error = nil; signal()
-        } catch {try? FileManager.default.removeItem(at:file); throw error}
+            if let existing = index.entries.first(where: { $0.digest == track.digest }),
+               let existingURL = StoredMedia.place(existing.id,existing.suffix,AppFiles.audio,allowed:StoredMedia.audioTypes),
+               FileManager.default.fileExists(atPath:existingURL.path) {
+                guard reuseExisting else { throw MediaError.duplicate }
+                try? FileManager.default.removeItem(at:staged)
+                return existing
+            }
+            try index.addNewest(track); error = nil; signal(); return track
+        } catch {try? FileManager.default.removeItem(at:staged); throw error}
+    }
+    func remove(_ id:UUID, referenced:Bool) throws {
+        guard !referenced else {
+            throw NSError(domain:"MySonText.Music",code:1,userInfo:[
+                NSLocalizedDescriptionKey:"Трек прикреплён к записи или список записей недоступен. Сначала открепи его от всех записей."
+            ])
+        }
+        guard let track = try index.remove(where:{$0.id == id}) else { return }
+        if chosen == id {
+            player?.delegate = nil; player?.stop(); player = nil
+            chosen = nil; repeats = false; shouldResume = false; wantedPlayback = false
+            try? session.setActive(false,options:.notifyOthersOnDeactivation)
+        }
+        error = nil
+        defer { signal() }
+        if let url = StoredMedia.place(id,track.suffix,AppFiles.audio,allowed:StoredMedia.audioTypes),
+           FileManager.default.fileExists(atPath:url.path) { try FileManager.default.removeItem(at:url) }
+    }
+    func toggleTrack(_ id:UUID) {
+        if chosen == id && playing { pause() } else { play(id) }
     }
     func play(_ id:UUID, restart:Bool = false){
         error = nil
