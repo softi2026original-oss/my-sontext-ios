@@ -112,7 +112,7 @@ final class MusicPage:UIViewController,UITableViewDataSource,UITableViewDelegate
     }
 }
 
-final class RecordControl:UIButton,UIContextMenuInteractionDelegate {
+final class RecordControl:UIButton {
     private let music = Music.shared
     override init(frame:CGRect){
         super.init(frame:frame)
@@ -120,7 +120,6 @@ final class RecordControl:UIButton,UIContextMenuInteractionDelegate {
         let double = UITapGestureRecognizer(target:self,action:#selector(jump))
         double.numberOfTapsRequired = 2; single.require(toFail:double)
         addGestureRecognizer(single); addGestureRecognizer(double)
-        addInteraction(UIContextMenuInteraction(delegate:self))
         showsTouchWhenHighlighted = true
         widthAnchor.constraint(equalToConstant:44).isActive = true
         heightAnchor.constraint(equalToConstant:44).isActive = true
@@ -134,18 +133,14 @@ final class RecordControl:UIButton,UIContextMenuInteractionDelegate {
         setImage(UIImage(systemName:"opticaldisc",withConfiguration:UIImage.SymbolConfiguration(pointSize:21,weight:.medium))?.withRenderingMode(.alwaysTemplate),for:.normal)
         tintColor = music.playing ? Night.teal : Night.muted
         accessibilityValue = music.selected.map{ $0.title + (music.playing ? ", играет" : ", пауза") }
+        let pause = music.playing
+        menu = UIMenu(title:"Музыка",children:[
+            UIAction(title:pause ? "Пауза" : "Продолжить",image:UIImage(systemName:pause ? "pause.fill" : "play.fill")){[weak self] _ in self?.music.toggle()},
+            UIAction(title:"Следующий трек",image:UIImage(systemName:"forward.end.fill")){[weak self] _ in self?.music.next()}
+        ])
     }
     override func accessibilityActivate()->Bool { music.toggle(); return true }
     @objc private func accessibleNext(_ action:UIAccessibilityCustomAction)->Bool { music.next(); return true }
     @objc private func tap(){music.toggle()}
     @objc private func jump(){music.next()}
-    func contextMenuInteraction(_ interaction:UIContextMenuInteraction,configurationForMenuAtLocation location:CGPoint)->UIContextMenuConfiguration?{
-        UIContextMenuConfiguration(identifier:nil,previewProvider:nil){[weak self] _ in
-            let pause = self?.music.playing == true
-            return UIMenu(title:"Музыка",children:[
-                UIAction(title:pause ? "Пауза" : "Продолжить",image:UIImage(systemName:pause ? "pause.fill" : "play.fill")){[weak self] _ in self?.music.toggle()},
-                UIAction(title:"Следующий трек",image:UIImage(systemName:"forward.end.fill")){[weak self] _ in self?.music.next()}
-            ])
-        }
-    }
 }
