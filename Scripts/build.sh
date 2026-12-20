@@ -11,7 +11,8 @@ swiftc Sources/Model.swift Tests/ModelChecks.swift -o "$temp/modelcheck"
 "$temp/modelcheck"
 xcodebuild -project Iney.xcodeproj -scheme Iney -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos -derivedDataPath "$temp/Derived" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build
 app="$temp/Derived/Build/Products/Release-iphoneos/Iney.app"
-lipo -verify_arch arm64 "$app/Iney"
+archs="$(xcrun lipo -archs "$app/Iney")"
+[[ "$archs" == arm64 ]] || { printf 'Expected a device-only arm64 executable; found %s\n' "$archs" >&2; exit 1; }
 plutil -lint "$app/Info.plist"
 test -f "$app/Assets.car"
 test ! -e "$app/embedded.mobileprovision"
