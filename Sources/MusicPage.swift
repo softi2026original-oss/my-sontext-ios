@@ -37,7 +37,7 @@ final class MusicPage:UIViewController,UITableViewDataSource,UITableViewDelegate
         let titles = UIStackView(arrangedSubviews:[now,state]); titles.axis = .vertical; titles.spacing = 3
         let controls = UIStackView(arrangedSubviews:[playButton,nextButton,repeatButton]); controls.axis = .horizontal; controls.spacing = 0
         playButton.addTarget(self,action:#selector(toggle),for:.touchUpInside)
-        nextButton.addTarget(self,action:#selector(next),for:.touchUpInside)
+        nextButton.addTarget(self,action:#selector(playNextTrack),for:.touchUpInside)
         repeatButton.addTarget(self,action:#selector(loop),for:.touchUpInside)
         configure(nextButton,image:"forward.end.fill",label:"Следующий трек")
         let s = UIStackView(arrangedSubviews:[titles,controls]); s.alignment = .center; s.spacing = 6
@@ -71,7 +71,7 @@ final class MusicPage:UIViewController,UITableViewDataSource,UITableViewDelegate
         table.reloadData()
     }
     @objc private func toggle(){music.toggle()}
-    @objc private func next(){music.next()}
+    @objc private func playNextTrack(){music.next()}
     @objc private func loop(){music.toggleRepeat()}
     func tableView(_ tableView:UITableView,numberOfRowsInSection section:Int)->Int {music.tracks.count}
     func tableView(_ tableView:UITableView,cellForRowAt path:IndexPath)->UITableViewCell{
@@ -120,7 +120,6 @@ final class RecordControl:UIButton {
         let double = UITapGestureRecognizer(target:self,action:#selector(jump))
         double.numberOfTapsRequired = 2; single.require(toFail:double)
         addGestureRecognizer(single); addGestureRecognizer(double)
-        showsTouchWhenHighlighted = true
         widthAnchor.constraint(equalToConstant:44).isActive = true
         heightAnchor.constraint(equalToConstant:44).isActive = true
         accessibilityLabel = "Управление музыкой"
