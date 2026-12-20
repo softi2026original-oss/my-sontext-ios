@@ -1,0 +1,26 @@
+name: Build My SonText IPA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device:
+    name: iPhone device build and checks
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build and verify IPA
+        run: bash Scripts/build.sh
+      - name: Keep IPA and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: MySonText-iPhone
+          path: |
+            dist/MySonText.ipa
+            dist/MySonText.ipa.sha256
+          retention-days: 7
+          if-no-files-found: error

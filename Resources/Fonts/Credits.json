@@ -1,0 +1,37 @@
+[
+  {
+    "file": "Manrope.ttf",
+    "postscript": "Manrope-ExtraLight",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/manrope",
+    "license": "Manrope-OFL.txt",
+    "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6"
+  },
+  {
+    "file": "Literata.ttf",
+    "postscript": "Literata-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/literata",
+    "license": "Literata-OFL.txt",
+    "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440"
+  },
+  {
+    "file": "Oswald.ttf",
+    "postscript": "Oswald-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/oswald",
+    "license": "Oswald-OFL.txt",
+    "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
+  },
+  {
+    "file": "Exo2.ttf",
+    "postscript": "Exo2-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/exo2",
+    "license": "Exo2-OFL.txt",
+    "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5"
+  },
+  {
+    "file": "RubikMonoOne.ttf",
+    "postscript": "RubikMonoOne-Regular",
+    "source": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/rubikmonoone",
+    "license": "RubikMonoOne-OFL.txt",
+    "sha256": "b22624b6a36e543e942106edfccd198c50b57b65b924bfe02a6f0a5699429e6b"
+  }
+]

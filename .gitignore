@@ -1,0 +1,14 @@
+dist/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+*.p12
+*.mobileprovision
+*.p8
+*.ipa
+*.zip
+__pycache__/
+Resources/Art/
+Scripts/arrange.py
+QA/
