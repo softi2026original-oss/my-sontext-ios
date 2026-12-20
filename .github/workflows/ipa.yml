@@ -6,7 +6,8 @@ permissions:
 jobs:
   device:
     name: iPhone device build and checks
-    runs-on: macos-15
+    if: github.event.repository.private == false
+    runs-on: macos-15-intel
     timeout-minutes: 8
     steps:
       - name: Checkout sources
