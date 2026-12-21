@@ -16,13 +16,17 @@ extension Ink {
     }
 }
 enum RichText {
+    private static let rainbowColors: [UIColor] = [
+        UIColor(rgb:0xFFA9C3), UIColor(rgb:0xFFCA9C), UIColor(rgb:0xFFF2A5),
+        UIColor(rgb:0xACF1B9), UIColor(rgb:0xA1EEEF), UIColor(rgb:0xAFCEFF),
+        UIColor(rgb:0xE3BFFF)
+    ]
     static func style(_ ink: Ink, on text: NSMutableAttributedString, range: NSRange) {
         guard range.length > 0 else { return }
         text.addAttributes(ink.attrs, range: range)
         let rainbow = ink.finish == .rainbow || ink.finish == .rainbowGlow
         let glow = ink.finish == .glow || ink.finish == .rainbowGlow
         guard rainbow || glow else { return }
-        let palette = [0xFFA9C3,0xFFCA9C,0xFFF2A5,0xACF1B9,0xA1EEEF,0xAFCEFF,0xE3BFFF].map { UIColor(red:CGFloat(($0 >> 16) & 255)/255, green:CGFloat(($0 >> 8) & 255)/255, blue:CGFloat($0 & 255)/255, alpha:1) }
         func add(_ color: UIColor, _ segment: NSRange) {
             text.addAttribute(.foregroundColor, value: color, range: segment)
             if glow {
@@ -36,7 +40,7 @@ enum RichText {
         var position = range.location
         while position < NSMaxRange(range) {
             let cluster = NSIntersectionRange(source.rangeOfComposedCharacterSequence(at: position), range)
-            add(palette[position % palette.count], cluster)
+            add(rainbowColors[position % rainbowColors.count], cluster)
             position = NSMaxRange(cluster)
         }
     }

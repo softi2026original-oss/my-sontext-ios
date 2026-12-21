@@ -185,12 +185,15 @@ private final class SnowField:CALayer {
         let h=size.height,w=size.width,sprites=Self.sprites
         guard sprites.count==3 else{return}
         CATransaction.begin(); CATransaction.setDisableActions(true)
+        let particleSizes: [CGFloat] = [3.5, 5.4, 8.0]
+        let particleOpacities: [Float] = [0.35, 0.57, 0.79]
+        let fallTimes: [Double] = [32, 23, 15]
         for i in 0..<43 {
             let depth=i%3, unit=CGFloat((i*193+113)%997)/997, phase=Double((i*359+57)%997)/997
             let flake=CALayer(); flake.contents=sprites[depth]; flake.contentsGravity = .resizeAspectFill
-            let diam=[3.5,5.4,8.0][depth]*(0.68+0.56*unit)
+            let diam=particleSizes[depth]*(0.68+0.56*unit)
             flake.bounds=CGRect(x:0,y:0,width:diam,height:diam)
-            flake.opacity=[0.35,0.57,0.79][depth]
+            flake.opacity=particleOpacities[depth]
             let x=(w+46)*unit-23
             let wind=(CGFloat((i*87)%21)-10)*CGFloat(depth+1)
             let points=(0...8).map { j -> NSValue in
@@ -201,7 +204,7 @@ private final class SnowField:CALayer {
             flake.position=points[0].cgPointValue; addSublayer(flake)
             let fall=CAKeyframeAnimation(keyPath:"position"); fall.values=points
             fall.calculationMode = .linear; fall.repeatCount = .infinity
-            fall.duration=[32.0,23.0,15.0][depth]*(0.86+0.34*Double(unit))
+            fall.duration=fallTimes[depth]*(0.86+0.34*Double(unit))
             fall.beginTime=flake.convertTime(CACurrentMediaTime(),from:nil)-fall.duration*phase
             flake.add(fall,forKey:"drift")
         }
